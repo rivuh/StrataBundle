@@ -3,6 +3,11 @@ rem Installs StrataBundle: Python if it is missing, then PolyStrata and the mode
 setlocal
 title StrataBundle installer
 cd /d "%~dp0"
+if not exist install.py (
+  echo Extract the whole zip first: right-click it, choose Extract All, then run install.bat in the new folder.
+  pause
+  exit /b 1
+)
 call :findpy
 if defined PY goto go
 echo Python 3.10 or newer is not installed. Installing Python 3.12 for your user account...

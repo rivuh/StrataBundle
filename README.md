@@ -3,6 +3,8 @@
 A local AI agent for code, files, research and everyday tasks. It runs on your own PC with
 [PolyStrata](https://github.com/simplexai-labs/PolyStrata) and Qwen4-35B-A3B.
 
+It can edit files and run commands on your PC. It asks first by default; read [Permissions](#permissions) before you change that.
+
 ## Install
 
 You need about 37 GB of free disk space, 24 GB of RAM or more for the recommended model size (16 GB for the smallest), and one of:
@@ -12,8 +14,8 @@ You need about 37 GB of free disk space, 24 GB of RAM or more for the recommende
 
 Then:
 
-1. Download this folder.
-2. Windows: double-click `install.bat`. Linux or Mac: run `sh install.sh`.
+1. [Download the zip](https://github.com/rivuh/StrataBundle/archive/refs/heads/main.zip) and extract all of it.
+2. Windows: double-click `install.bat`. If Windows warns about an unknown publisher, that is because the file is not signed. Linux or Mac: run `sh install.sh`.
 3. Answer the questions, or press Enter for the recommended answers. If it stops, run it again and it continues.
 
 The installer adds Python if it is missing (Windows), PolyStrata v0.2.20-poly.18 with its ready-made engine, and the model from
@@ -62,4 +64,4 @@ pages the agent opens, and any MCP server you add.
 
 `python -m unittest discover tests`
 
-`app/static/fonts` holds Sixtyfour and Spline Sans Mono, both under the SIL Open Font License.
+`app/static/fonts` holds Sixtyfour and Spline Sans Mono, both under the SIL Open Font License (the texts are beside them).
