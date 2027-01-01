@@ -64,4 +64,7 @@ pages the agent opens, and any MCP server you add.
 
 `python -m unittest discover tests`
 
+## License
+
+StrataBundle is under the [MIT License](LICENSE). PolyStrata and each model have their own licenses.
 `app/static/fonts` holds Sixtyfour and Spline Sans Mono, both under the SIL Open Font License (the texts are beside them).
