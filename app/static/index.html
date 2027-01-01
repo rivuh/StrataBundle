@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StrataBundle</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="top">
+  <b>StrataBundle</b>
+  <span id="proj" class="note"></span>
+  <select id="preset" aria-label="Layout"><option value="">Layout</option><option value="code">Code</option><option value="focus">Focus on chat</option><option value="watch">Watch the model</option></select>
+  <button id="crt">Scanlines</button><button id="motion">Motion on</button><button id="theme">Light</button>
+</div>
+<main id="desk"></main>
+<div class="bot">
+  <span id="s-state">Ready</span><span>Speed <b id="s-tok">0</b> tok/s</span><span>Context <b id="s-ctx">0</b> of <span id="s-max">32K</span></span><span id="s-gpu"></span><span id="s-ram"></span><span class="sp"><span id="s-model">Looking for the model</span><button id="modelup" hidden>Start model</button><button id="modelset">Change model</button></span>
+</div>
+
+<div id="store" hidden>
+  <section class="pane" id="p-chat">
+    <div id="log" aria-live="polite"></div>
+    <form id="form">
+      <textarea id="msg" aria-label="Message" placeholder="Describe a task"></textarea>
+      <div id="pics" class="row" hidden></div>
+      <div class="row">
+        <button type="button" id="mode" title="Shift+Tab switches mode"></button><span class="dim" id="modeHelp"></span>
+        <button type="button" id="addpic" class="sp">Add picture</button><input type="file" id="picfile" accept="image/*" multiple hidden><button type="button" id="fresh">New session</button><button class="go" id="send">Send</button>
+      </div>
+    </form>
+  </section>
+  <section class="pane" id="p-sessions"><ul class="list" id="sess"></ul></section>
+  <section class="pane" id="p-files"><form class="pathrow" id="projform"><input id="path" aria-label="Project folder"><button type="button" id="pick">Browse</button></form><ul class="list" id="tree"></ul><div class="code" id="view" hidden></div></section>
+  <section class="pane" id="p-changes"><div id="chg"></div></section>
+  <section class="pane" id="p-terminal"><div id="term"><div class="dim">Your own terminal. Commands here run right away, without permission checks.</div></div>
+    <form id="termform"><label for="termin" id="cwd"></label><input id="termin" autocomplete="off" spellcheck="false" placeholder="Type a command"><button type="button" id="termstop" hidden>Stop</button></form></section>
+  <section class="pane" id="p-output"><div id="out"><div class="dim">Commands the agent runs show up here.</div></div></section>
+  <section class="pane" id="p-browser"><input class="url" id="url" aria-label="Address" readonly value="No page open"><img id="shot" alt="The page the agent has open" hidden><p class="dim" id="shotnote">When the agent opens a page, a picture of it shows here. The page itself is in a separate browser window, where you can take over.</p></section>
+  <section class="pane" id="p-monitor">
+    <div class="core"><canvas></canvas></div><p class="dim tight" id="m-exp">Bright rows are the parts of the model on the GPU, dark rows are in RAM.</p>
+    <div class="mon"><div><h2>Tokens per second</h2><div class="speed" id="m-tok">0</div></div><div><h2>Last minute</h2><div id="spark"></div></div>
+    <div><h2>Memory</h2><span id="m-gpu">GPU: not reported</span><div class="bar"><i id="b-gpu"></i></div><span id="m-ram">RAM: not reported</span><div class="bar"><i id="b-ram"></i></div></div>
+    <div><h2>Context</h2><span id="m-ctx"></span><div class="bar"><i id="m-bar"></i></div><button id="compact">Compact now</button></div></div>
+  </section>
+  <section class="pane" id="p-rules">
+    <h2>Permission rules</h2><p class="dim">Deny wins over ask, and ask wins over allow. A * matches anything.</p><div id="rules"></div>
+    <form id="addRule" class="row gap"><select id="rk" aria-label="Rule type"><option>allow</option><option>ask</option><option>deny</option></select><input id="rv" aria-label="Rule" placeholder="Run(git push *)"><button>Add rule</button></form>
+  </section>
+  <section class="pane" id="p-tools">
+    <h2>Built-in tools</h2><ul class="list" id="toolList"></ul>
+    <h2>MCP servers</h2><p class="dim">Each server's tools take up some of the model's context.</p><div id="mcp"></div>
+    <form id="addMcp" class="row gap"><input id="mn" aria-label="Server name" placeholder="Name"><input id="mc" aria-label="Command" placeholder="npx -y some-mcp-server"><button>Add server</button></form>
+    <h2>Memory</h2><div id="mem"></div>
+  </section>
+  <section class="pane" id="p-models">
+    <h2>Installed</h2><div id="mlist"></div>
+    <div id="mjob" hidden><h2 id="mj-title"></h2><p id="mj-step" role="status"></p><div class="bar"><i id="mj-bar"></i></div><button id="mj-stop">Cancel</button><details class="gap"><summary>Details</summary><pre id="mj-log"></pre></details></div>
+    <h2>Add a model</h2>
+    <label class="row"><input type="checkbox" id="mfits" checked> Only show models that fit this PC</label>
+    <div id="mcat"><button id="mload">Show models</button></div>
+    <h2>Use a file you have</h2><p class="dim">A .gguf file of a model family PolyStrata supports. The file stays where it is.</p>
+    <form class="pathrow" id="mfile"><input id="mpath" aria-label="Model file" placeholder="Full path to a .gguf file"><button type="button" id="mpick">Browse</button><button>Add file</button></form>
+  </section>
+  <section class="pane" id="p-settings">
+    <label>System prompt<textarea id="sysPrompt" rows="5" placeholder="For example: Keep answers short and explain each command."></textarea></label>
+    <label>Thinking before answering<select id="effort"><option value="none">Off: answers straight away</option><option value="low">Low</option><option value="medium">Medium</option><option value="high">High: slowest, most careful</option></select></label>
+    <label><span>Temperature <output id="tempOut"></output></span><input type="range" id="temp" min="0" max="1.5" step="0.05"></label>
+    <label><span>Top p <output id="topPOut"></output></span><input type="range" id="topP" min="0.05" max="1" step="0.05"></label>
+    <label>Longest answer, in tokens<input type="number" id="maxTokens" min="16" max="65536" step="16"></label>
+    <label class="check"><input type="checkbox" id="showThinking"> Show the model's thinking</label>
+    <button id="resetSettings">Reset to defaults</button>
+    <p class="dim" id="ctxNote"></p>
+  </section>
+</div>
+<button id="boot" aria-label="Skip intro"><canvas></canvas><span>StrataBundle</span></button>
+<div id="toast" role="status" hidden></div>
+<div id="drop" hidden></div><div id="ghost" hidden></div>
+
+<script src="markdown.js"></script>
+<script src="ui.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
