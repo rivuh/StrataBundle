@@ -130,7 +130,7 @@ input[type=range],input[type=checkbox]{accent-color:var(--hot);padding:0}input[t
 .crt[data-theme=light] body::after{opacity:.22}
 .tabs button,.step>header b,.step>header i,.bot span,.top b,.top button{flex:none}
 .still *,.still *::after{animation:none!important;transition:none!important}
-@media(max-width:760px){.top .note,#preset,#crt{display:none}#desk{padding:0 4px}.tabs button{padding:11px 13px}button{min-height:40px}#msg{font-size:16px}.split{min-height:0}}
+@media(max-width:760px){.top .note,#preset,#crt,#motion{display:none}#desk{padding:0 4px}.tabs button{padding:11px 13px}button{min-height:40px}#msg{font-size:16px}.split{min-height:0}}
 
 /* app */
 .say p,.say ul,.say ol,.say pre{margin:0 0 9px}.say :last-child{margin-bottom:0}.say{white-space:normal}

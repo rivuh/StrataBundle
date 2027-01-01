@@ -46,9 +46,11 @@ function show_session(s){
   s.items.forEach((it,i)=>{if(it.kind=='plan'&&i<s.items.length-1)it.old=true;paintItem(it)});
   $('out').replaceChildren(el('div','dim','Commands the agent runs show up here.'));for(const it of s.items)if(it.tool=='Run')outItem(it);
   changes(s.changes);busy(s.busy);used(s.used);sessions();$('proj').textContent=s.project;tree()}
-async function open_session(sid){try{const s=await api('session?sid='+sid);seq=s.seq;show_session(s);save('session',sid)}catch(e){toast(e.message)}}
-async function fresh(){const s=await go('new');if(s){seq=s.seq;show_session(s);save('session',null)}}
-async function send(text){follow=true;const r=await go('send',{sid:sess.id,text,images:pics});if(r){pics=[];paintPics()}if(r)save('session',sess.id);return r}
+/* The open session is kept per tab: a refresh returns to it, opening StrataBundle again starts a new one. */
+const stay=sid=>{try{sid?sessionStorage.setItem('sb-session',sid):sessionStorage.removeItem('sb-session')}catch{}},stayed=()=>{try{return sessionStorage.getItem('sb-session')}catch{return null}};
+async function open_session(sid){try{const s=await api('session?sid='+sid);seq=s.seq;show_session(s);stay(sid)}catch(e){toast(e.message)}}
+async function fresh(){const s=await go('new');if(s){seq=s.seq;show_session(s);stay(null)}}
+async function send(text){follow=true;const r=await go('send',{sid:sess.id,text,images:pics});if(r){pics=[];paintPics()}if(r)stay(sess.id);return r}
 $('form').onsubmit=async e=>{e.preventDefault();if(sess.busy)return go('stop',{sid:sess.id});const t=$('msg').value.trim();if((t||pics.length)&&await send(t))$('msg').value=''};
 /* pictures: paste, drop or pick; shrunk in the page before they are sent */
 let pics=[];function paintPics(){$('pics').hidden=!pics.length;$('pics').replaceChildren(...pics.map((u,i)=>{const b=btn('',()=>{pics.splice(i,1);paintPics()},'pic'),m=el('img');m.src=u;m.alt='';b.append(m);b.title='Remove this picture';b.setAttribute('aria-label','Remove picture '+(i+1));return b}))}
@@ -58,7 +60,7 @@ $('addpic').onclick=()=>$('picfile').click();$('picfile').onchange=e=>{addPics([
 $('msg').addEventListener('paste',e=>{const f=[...e.clipboardData.files];if(f.length){e.preventDefault();addPics(f)}});
 addEventListener('dragover',e=>e.preventDefault());addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer?.files.length)addPics([...e.dataTransfer.files])});
 $('msg').onkeydown=e=>{if(e.key=='Tab'&&e.shiftKey){e.preventDefault();nextMode()}if(e.key=='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!sess.busy)$('form').requestSubmit()}};
-$('fresh').onclick=fresh;$('log').addEventListener('click',e=>{if(e.target.matches('.copy-code')){navigator.clipboard.writeText(e.target.closest('.code').querySelector('pre').textContent);e.target.textContent='Copied'}});
+$('fresh').onclick=async()=>{await fresh();show('chat');$('msg').focus()};$('log').addEventListener('click',e=>{if(e.target.matches('.copy-code')){navigator.clipboard.writeText(e.target.closest('.code').querySelector('pre').textContent);e.target.textContent='Copied'}});
 function busy(b){sess.busy=b;$('send').textContent=b?'Stop':'Send';status()}
 function status(){const w=sess?.items.some(i=>i.status=='ask');$('s-state').textContent=!sess?.busy?(running?'Working in another session':'Ready'):w?'Waiting for you':reading||'Working'}
 function used(n){sess.used=n;const max=cfg.maxContext;$('s-ctx').textContent=K(n);$('s-max').textContent=Math.round(max/1024)+'K';$('m-ctx').textContent=`${n.toLocaleString()} of ${max.toLocaleString()} tokens used`;$('m-bar').style.width=Math.min(100,n/max*100)+'%'}
@@ -168,7 +170,7 @@ function on(m){
 let live;
 async function boot(){
   const st=await api('state');cfg=st.config;all=st.sessions;running=st.busy;paint();term_cwd(st.cwd);term_busy(st.running);api('models').then(models).catch(e=>$('mlist').replaceChildren(el('p','dim',e.message)));
-  const want=sess?.id||st.busy||load('session');sess=null;
+  const want=sess?.id||st.busy||stayed();sess=null;
   const s=want&&await api('session?sid='+want).catch(()=>null)||await api('new',{});seq=s.seq;show_session(s)}
 function connect(){live=new EventSource('/api/events');let queue=[],ready=false;
   live.onopen=async()=>{ready=false;queue=[];try{await boot();ready=true;queue.forEach(on);queue=[]}catch(e){toast(e.message)}};
